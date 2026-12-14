@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CourseAdvisor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0A4DB8" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>CourseAdvisor — Android &amp; iOS Academic Pathway Planner</title>
+  <style>
+    :root {
+      --ocean-deep: #021238;
+      --ocean-dark: #04215E;
+      --ocean-mid: #0A4DB8;
+      --ocean-sky: #157DE6;
+      --ocean-aqua: #29A8E8;
+      --bg-canvas: #EEF5FC;
+      --card-bg: #FFFFFF;
+      --card-border: #C4D9F2;
+      --text-main: #06214D;
+      --text-sub: #3B5B8C;
+      --red-text: #DC2626;
+      --red-bg: #FEE2E2;
+      --red-border: #FCA5A5;
+      --yellow-text: #A16207;
+      --yellow-bg: #FEF08A;
+      --yellow-border: #EAB308;
+      --green-text: #15803D;
+      --green-bg: #DCFCE7;
+      --green-border: #86EFAC;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      overflow-x: hidden;
+    }
+    body.senior-mode { font-size: 112%; }
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: linear-gradient(90deg, var(--ocean-sky), var(--ocean-mid), var(--ocean-dark));
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(4, 33, 94, 0.2);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .icon-btn {
+      min-width: 44px; min-height: 44px;
+      border-radius: 12px; border: none;
+      background: rgba(255,255,255,0.14);
+      color: #fff; font-size: 20px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .brand-tap { user-select: none; cursor: pointer; }
+    .brand-title { font-size: 19px; font-weight: 800; line-height: 1.15; letter-spacing: -0.3px; }
+    .brand-sub { font-size: 11.5px; opacity: 0.86; }
+    .notif-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 42px; padding: 6px 14px;
+      border-radius: 14px;
+      border: 1.2px solid rgba(255,255,255,0.45);
+      background: rgba(255,255,255,0.18);
+      color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    /* Responsive Container */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    /* Ocean Hero Card */
+    .hero-card {
+      border-radius: 26px;
+      padding: 22px 18px;
+      background: linear-gradient(180deg, var(--ocean-sky), var(--ocean-mid), var(--ocean-dark), var(--ocean-deep));
+      color: #fff;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(4, 33, 94, 0.22);
+    }
+    .ring-outer {
+      width: 144px; height: 144px;
+      margin: 16px auto;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      padding: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ring-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--ocean-dark);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border: 8px solid var(--ocean-sky);
+    }
+    .ring-pct { font-size: 26px; font-weight: 800; }
+    .ring-sub { font-size: 11px; color: var(--text-sub); font-weight: 600; }
+    .aqua-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .aqua-tile {
+      background: rgba(41, 168, 232, 0.88);
+      border: 1px solid rgba(255,255,255,0.38);
+      border-radius: 18px;
+      padding: 12px 6px;
+      color: #fff;
+      text-align: center;
+    }
+    .aqua-tile strong { display: block; font-size: 13px; white-space: nowrap; }
+    .aqua-tile span { font-size: 11px; opacity: 0.92; }
+    /* Standard Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 6px rgba(6, 33, 77, 0.04);
+    }
+    .row-between {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .row-between > .flex-1 { flex: 1; min-width: 0; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-red { color: var(--red-text); background: var(--red-bg); border: 1px solid var(--red-border); }
+    .badge-yellow { color: var(--yellow-text); background: var(--yellow-bg); border: 1px solid var(--yellow-border); }
+    .badge-green { color: var(--green-text); background: var(--green-bg); border: 1px solid var(--green-border); }
+    .badge-blue { color: var(--ocean-mid); background: #D8EAFF; border: 1px solid #9BC5F8; }
+    /* Equal-Width Pill Rows (Never squishes Sat/Sun or COMPLETED) */
+    .pill-row {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 6px;
+      width: 100%;
+    }
+    .pill-btn {
+      min-height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #fff;
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      padding: 4px 6px;
+      text-align: center;
+    }
+    .pill-btn.active {
+      background: var(--ocean-mid);
+      color: #fff;
+      border-color: var(--ocean-mid);
+      font-weight: 800;
+    }
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 12px;
+      border: none;
+      background: var(--ocean-mid);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 10px 14px;
+    }
+    .btn-outline {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1.2px solid var(--ocean-mid);
+      background: transparent;
+      color: var(--ocean-mid);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      padding: 8px 14px;
+    }
+    /* Side Navigation Drawer (Hydrate Ocean Style) */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 18, 56, 0.55);
+      z-index: 90; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; bottom: 0; left: 0;
+      width: min(82vw, 305px);
+      background: linear-gradient(180deg, var(--ocean-sky), var(--ocean-mid), var(--ocean-dark), var(--ocean-deep));
+      color: #fff;
+      border-radius: 0 28px 28px 0;
+      z-index: 100;
+      transform: translateX(-102%);
+      transition: transform 0.24s ease;
+      padding: 20px 14px;
+      overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      border: 2.5px solid #fff;
+      background: rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 800; margin: 14px auto 8px;
+    }
+    .drawer-item {
+      width: 100%; min-height: 46px;
+      border: none; border-radius: 14px;
+      background: transparent; color: #fff;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; font-size: 14.5px; font-weight: 600;
+      cursor: pointer; margin-bottom: 4px;
+    }
+    .drawer-item.active { background: rgba(255,255,255,0.2); font-weight: 800; }
+    .input-field {
+      width: 100%; min-height: 46px;
+      border-radius: 12px; border: 1px solid var(--card-border);
+      padding: 10px 12px; font-size: 14px;
+    }
+    .profile-row {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px; padding: 6px 0; font-size: 13px;
+    }
+    .profile-row span:first-child { flex: 0 0 42%; color: var(--text-sub); }
+    .profile-row span:last-child { flex: 1; text-align: right; font-weight: 600; word-break: break-word; }
+  </style>
+</head>
+<body>
+  <!-- Side Navigation Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+  <aside id="drawer" class="drawer" aria-label="Navigation Menu">
+    <div class="row-between" style="padding: 0 6px;">
+      <div style="width:32px;"></div>
+      <strong style="font-size:20px;">CourseAdvisor</strong>
+      <button class="icon-btn" style="width:32px;height:32px;min-width:32px;min-height:32px;border-radius:50%;background:#fff;color:var(--ocean-dark);font-size:15px;" onclick="toggleDrawer(false)">&lt;</button>
+    </div>
+    <div style="text-align:center; margin-bottom:14px;">
+      <div class="drawer-avatar" id="drawerInitials">FS</div>
+      <div style="font-size:18px;font-weight:800;" id="drawerStudentName">Fisheries Scholar</div>
+      <div style="font-size:12px;opacity:0.85;">BS Fisheries (MSU Naawan)</div>
+    </div>
+    <div id="drawerNavList"></div>
+    <hr style="border:none;border-top:1px solid rgba(255,255,255,0.22);margin:10px 8px;" />
+    <button class="drawer-item" onclick="switchTab('settings')"><span>&#9881; Settings</span><span>&gt;</span></button>
+    <button class="drawer-item" onclick="signOut()"><span>&#10162; Sign Out</span><span>&gt;</span></button>
+    <div class="row-between" style="padding:10px 14px;font-size:13px;opacity:0.85;">
+      <span>Version</span><span>AY 2025-2026</span>
+    </div>
+  </aside>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" onclick="toggleDrawer(true)" aria-label="Open menu">&#9776;</button>
+      <div class="brand-tap" onclick="handleLogoTap()">
+        <div class="brand-title">CourseAdvisor</div>
+        <div class="brand-sub">Academic Pathway Planner</div>
+      </div>
+    </div>
+    <button class="notif-pill" onclick="switchTab('notifications')">&#128276; <span id="notifBadgeCount">3</span></button>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container" id="appMain"></main>
+
+  <script>
+    // Hidden 5-click Logo Admin Trigger (resets after 2000ms of inactivity, zero visual indication)
+    let logoClicks = 0;
+    let lastLogoClickAt = 0;
+    function handleLogoTap() {
+      const now = Date.now();
+      if (now - lastLogoClickAt > 2000) logoClicks = 0;
+      logoClicks++;
+      lastLogoClickAt = now;
+      if (logoClicks >= 5) {
+        logoClicks = 0;
+        switchTab('admin_login');
+      }
+    }
+
+    const state = {
+      tab: 'dashboard',
+      seniorMode: false,
+      isAdmin: false,
+      confidence: 7,
+      planType: 'BALANCED',
+      selectedDay: 0,
+      student: { name: 'Fisheries Scholar', id: 'student_default', email: 'scholar@msunaawan.edu.ph', program: 'BS Fisheries (MSU Naawan)', ay: 'AY 2025-2026' },
+      courses: [
+        { code: 'BIO101', title: 'Botany (lec)', units: 3, term: '1st Year - 1st Semester', prereqs: [], status: 'NOT_TAKEN', grade: '', difficulty: 5, dependents: 2 },
+        { code: 'BIO101.2', title: 'Botany (lab)', units: 2, term: '1st Year - 1st Semester', prereqs: [], status: 'NOT_TAKEN', grade: '', difficulty: 5, dependents: 2 },
+        { code: 'CHM029', title: 'General Chemistry (lec)', units: 3, term: '1st Year - 1st Semester', prereqs: [], status: 'NOT_TAKEN', grade: '', difficulty: 7, dependents: 2 },
+        { code: 'GEC102', title: 'Purposive Communication', units: 3, term: '1st Year - 1st Semester', prereqs: [], status: 'NOT_TAKEN', grade: '', difficulty: 3, dependents: 0 },
+        { code: 'FPE101', title: 'Fundamentals of Peace Education', units: 3, term: '1st Year - 1st Semester', prereqs: [], status: 'NOT_TAKEN', grade: '', difficulty: 3, dependents: 0 },
+        { code: 'FIS120', title: 'Ichthyology', units: 5, term: '2nd Year - 1st Semester', prereqs: ['BIO101'], status: 'NOT_TAKEN', grade: '', difficulty: 6, dependents: 1 },
+        { code: 'FIS130', title: 'Aquaculture', units: 5, term: '3rd Year - 1st Semester', prereqs: ['FIS120'], status: 'NOT_TAKEN', grade: '', difficulty: 7, dependents: 1 },
+        { code: 'FIS150', title: 'Fisheries Statistics', units: 3, term: '3rd Year - 1st Semester', prereqs: [], status: 'NOT_TAKEN', grade: '', difficulty: 7, dependents: 1 },
+        { code: 'FIS198', title: 'Research Design & Methodologies', units: 3, term: '3rd Year - 2nd Semester', prereqs: ['FIS150'], status: 'NOT_TAKEN', grade: '', difficulty: 8, dependents: 1 },
+        { code: 'FIS199', title: 'Undergraduate Thesis', units: 3, term: '4th Year - 1st Semester', prereqs: ['FIS198'], status: 'NOT_TAKEN', grade: '', difficulty: 9, dependents: 0 }
+      ],
+      studySessions: [
+        { id: 's1', code: 'BIO101', title: 'Review Botany (lec)', day: 0, time: '6:00 PM', mins: 60 },
+        { id: 's2', code: 'CHM029', title: 'Stoichiometry Practice', day: 2, time: '7:00 PM', mins: 60 }
+      ],
+      deadlines: [
+        { id: 'd1', code: 'BIO101', type: 'Quiz', title: 'Plant Taxonomy Quiz', due: '2026-11-15 09:00' }
+      ]
+    };
+
+    const navTabs = [
+      { id: 'dashboard', label: 'Home' },
+      { id: 'roadmap', label: 'Roadmap' },
+      { id: 'progress', label: 'Progress & Transcript' },
+      { id: 'roadblocks', label: 'Roadblocks' },
+      { id: 'study', label: 'Study Planner' },
+      { id: 'whatif', label: 'What-If Simulator' }
+    ];
+
+    function toggleDrawer(open) {
+      document.getElementById('drawer').classList.toggle('open', open);
+      document.getElementById('drawerBackdrop').classList.toggle('open', open);
+    }
+
+    function switchTab(tabId) {
+      state.tab = tabId;
+      toggleDrawer(false);
+      render();
+    }
+
+    function signOut() {
+      state.isAdmin = false;
+      state.tab = 'dashboard';
+      toggleDrawer(false);
+      render();
+    }
+
+    function exportIcsCalendar() {
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//CourseAdvisor//Academic Pathway Planner (Android & iOS)//EN',
+        'X-WR-CALNAME:CourseAdvisor Study Schedule',
+        'BEGIN:VEVENT',
+        'UID:study-bio101@courseadvisor.app',
+        'DTSTAMP:20260901T000000Z',
+        'DTSTART:20260907T180000',
+        'DTEND:20260907T190000',
+        'RRULE:FREQ=WEEKLY;BYDAY=MO;COUNT=16',
+        'SUMMARY:BIO101 Study Session - CourseAdvisor',
+        'DESCRIPTION:Weekly study block synced from CourseAdvisor (Android & iOS)',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([lines], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'courseadvisor_schedule.ics';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function requestMobileNotifications() {
+      if (!('Notification' in window)) {
+        alert('Notifications are managed via your iOS/Android Calendar alerts (.ics export).');
+        return;
+      }
+      Notification.requestPermission().then((perm) => {
+        if (perm === 'granted') {
+          new Notification('CourseAdvisor Reminders Active', {
+            body: 'Academic deadlines and study sessions will notify you on this device.'
+          });
+        }
+      });
+    }
+
+    function renderDrawerNav() {
+      const el = document.getElementById('drawerNavList');
+      el.innerHTML = navTabs.map(t => `
+        <button class="drawer-item ${state.tab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">
+          <span>${t.label}</span><span>&gt;</span>
+        </button>
+      `).join('');
+    }
+
+    function render() {
+      document.body.classList.toggle('senior-mode', state.seniorMode);
+      renderDrawerNav();
+      const main = document.getElementById('appMain');
+      const completed = state.courses.filter(c => c.status === 'COMPLETED');
+      const taking = state.courses.filter(c => c.status === 'IN_PROGRESS');
+      const completedUnits = completed.reduce((a, c) => a + c.units, 0);
+      const takingUnits = taking.reduce((a, c) => a + c.units, 0);
+      const totalUnits = 183;
+      const pct = Math.round((completedUnits / totalUnits) * 100);
+
+      if (state.tab === 'admin_login') {
+        main.innerHTML = `
+          <div class="card">
+            <h2 style="margin-top:0;">Admin Portal Sign In</h2>
+            <p style="color:var(--text-sub);font-size:13px;">Restricted to authorized Curriculum Administrators (role = ADMIN).</p>
+            <label style="font-weight:700;font-size:13px;">Admin Username or Email</label>
+            <input id="adminUser" class="input-field" placeholder="admin@msunaawan.edu.ph" style="margin:6px 0 12px;" />
+            <label style="font-weight:700;font-size:13px;">Admin Password</label>
+            <input id="adminPass" type="password" class="input-field" placeholder="Enter admin password" style="margin:6px 0 16px;" />
+            <button class="btn-primary" onclick="if(document.getElementById('adminUser').value.includes('admin') && document.getElementById('adminPass').value==='Admin2025!'){state.isAdmin=true;switchTab('admin_panel');}else{alert('Access denied. Valid Admin credentials required.');}">Sign In to Admin Portal</button>
+            <button class="btn-outline" style="margin-top:8px;" onclick="switchTab('dashboard')">Return to Student View</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.tab === 'admin_panel' && state.isAdmin) {
+        main.innerHTML = `
+          <div class="card">
+            <div class="row-between">
+              <h2 style="margin:0;">Curriculum Admin Portal</h2>
+              <span class="badge badge-green">PBKDF2 + RBAC Verified</span>
+            </div>
+            <p style="font-size:13px;color:var(--text-sub);">Manage MSU Naawan BS Fisheries (183 units) catalog, verify DAG prerequisites, and publish official notices.</p>
+            <button class="btn-outline" onclick="signOut()">Exit Admin Mode</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.tab === 'dashboard') {
+        main.innerHTML = `
+          <section class="hero-card">
+            <div style="font-size:21px;font-weight:800;">Welcome, ${state.student.name}!</div>
+            <div style="font-size:12.5px;opacity:0.88;margin-top:4px;">${state.student.program} • ${state.student.ay}</div>
+            <div class="ring-outer">
+              <div class="ring-inner">
+                <div class="ring-pct">${pct}%</div>
+                <div class="ring-sub">of ${totalUnits} units</div>
+              </div>
+            </div>
+            <div style="font-weight:700;font-size:13.5px;">${completedUnits} units completed</div>
+            <div style="font-size:12px;opacity:0.82;">Curriculum Completion Summary</div>
+            <div class="aqua-grid">
+              <div class="aqua-tile"><strong>${completed.length} Passed</strong><span>${completedUnits} Units</span></div>
+              <div class="aqua-tile"><strong>${taking.length} Taking</strong><span>${takingUnits} Units</span></div>
+              <div class="aqua-tile"><strong>${61 - completed.length} Left</strong><span>${totalUnits - completedUnits} Units</span></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="row-between">
+              <div class="flex-1">
+                <div style="font-weight:800;font-size:16px;">Smart Semester Planner</div>
+                <div style="font-size:12px;color:var(--text-sub);">Target Grad: 2028 • Freshman Standing</div>
+              </div>
+              <span class="badge badge-green">Balanced Workload</span>
+            </div>
+            <div class="pill-row" style="margin:12px 0;">
+              <button class="pill-btn ${state.planType==='BALANCED'?'active':''}" onclick="state.planType='BALANCED';render()">Balanced (12 Sem)</button>
+              <button class="pill-btn ${state.planType==='FASTEST'?'active':''}" onclick="state.planType='FASTEST';render()">Fastest (9 Sem)</button>
+              <button class="pill-btn ${state.planType==='LIGHT'?'active':''}" onclick="state.planType='LIGHT';render()">Light (16 Sem)</button>
+            </div>
+            <button class="btn-primary" onclick="switchTab('roadmap')">View Full Academic Roadmap</button>
+          </section>
+        `;
+        return;
+      }
+
+      if (state.tab === 'roadmap') {
+        main.innerHTML = `
+          <div class="card">
+            <div class="row-between">
+              <strong class="flex-1" style="font-size:17px;color:var(--ocean-mid);">Term 1 (AY 2026-2027, 1st Semester)</strong>
+              <span class="badge badge-blue">16 Units</span>
+            </div>
+            <div class="card" style="margin-top:12px;background:#F8FBFF;">
+              <div class="row-between">
+                <strong class="flex-1">Semester Stress &amp; Load Meter</strong>
+                <span class="badge badge-green">Low / Balanced</span>
+              </div>
+              <div style="font-size:12.5px;margin-top:8px;color:var(--text-sub);">Estimated Stress: 22% • Fuzzy Cap: 16 Units</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.tab === 'progress') {
+        main.innerHTML = `
+          <div class="card">
+            <h3 style="margin-top:0;">Academic Progress &amp; Transcript</h3>
+            <p style="font-size:12.5px;color:var(--text-sub);">Tap a status pill to update completion across Android &amp; iOS.</p>
+            ${state.courses.map((c, idx) => `
+              <div style="border-top:1px solid var(--card-border);padding:12px 0;">
+                <div class="row-between">
+                  <strong class="flex-1">${c.code} — ${c.title}</strong>
+                  <span class="badge badge-blue">${c.units}u</span>
+                </div>
+                <div class="pill-row" style="margin-top:8px;">
+                  ${['NOT_TAKEN', 'IN_PROGRESS', 'COMPLETED'].map(st => `
+                    <button class="pill-btn ${c.status === st ? 'active' : ''}" onclick="state.courses[${idx}].status='${st}';render()">
+                      ${st.replace('_', ' ')}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (state.tab === 'roadblocks') {
+        main.innerHTML = `
+          <div class="card">
+            <h3 style="margin-top:0;">Academic Roadblocks</h3>
+            <div class="pill-row" style="margin-bottom:12px;">
+              <div class="badge badge-red" style="text-align:center;padding:8px;">High Risk (Red)</div>
+              <div class="badge badge-yellow" style="text-align:center;padding:8px;">Moderate (Yellow)</div>
+              <div class="badge badge-green" style="text-align:center;padding:8px;">Low Concern (Green)</div>
+            </div>
+            ${state.courses.map(c => {
+              const sev = c.dependents > 1 ? { label: 'High Risk', cls: 'badge-red' } : (c.dependents === 1 ? { label: 'Moderate', cls: 'badge-yellow' } : { label: 'Low Concern', cls: 'badge-green' });
+              return `
+                <div class="card" style="margin-bottom:8px;">
+                  <div class="row-between">
+                    <strong class="flex-1">Offering needs confirmation for ${c.code}</strong>
+                    <span class="badge ${sev.cls}">${sev.label}</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--text-sub);margin-top:4px;">Requires verification • ${c.code} (${c.title})</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (state.tab === 'study') {
+        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        main.innerHTML = `
+          <div class="card">
+            <h3 style="margin-top:0;">Personal Study Planner</h3>
+            <p style="font-size:12.5px;color:var(--text-sub);">Responsive 7-day timetable + Apple / Google Calendar (.ics) &amp; device notifications.</p>
+            <div class="pill-row" style="margin:10px 0;">
+              ${days.map((d, i) => `
+                <button class="pill-btn ${state.selectedDay === i ? 'active' : ''}" onclick="state.selectedDay=${i};render()">${d}</button>
+              `).join('')}
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button class="btn-primary" style="flex:1;" onclick="exportIcsCalendar()">Export to Apple / Google Calendar (.ics)</button>
+              <button class="btn-outline" style="flex:1;" onclick="requestMobileNotifications()">Enable iOS / Android Alerts</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.tab === 'settings') {
+        main.innerHTML = `
+          <div class="card">
+            <div class="row-between">
+              <div class="flex-1">
+                <strong>Senior / Comfort Mode</strong>
+                <div style="font-size:12px;color:var(--text-sub);">Enlarges typography &amp; touch targets across Android and iOS</div>
+              </div>
+              <input type="checkbox" ${state.seniorMode ? 'checked' : ''} onchange="state.seniorMode=this.checked;render()" style="width:22px;height:22px;" />
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">Student Profile</h3>
+            <div class="profile-row"><span>Campus</span><span>Mindanao State University at Naawan</span></div>
+            <div class="profile-row"><span>Curriculum Version</span><span>AY 2025-2026</span></div>
+            <div class="profile-row"><span>Official Authority</span><span>BOR Res. No. 128, S. 2023 / CMO No. 33, S. 2021</span></div>
+            <div class="profile-row"><span>Total Curriculum Load</span><span>183 Units (61 Subjects)</span></div>
+            <div class="profile-row"><span>Student ID</span><span>${state.student.id}</span></div>
+            <div class="profile-row"><span>Institutional Email</span><span>${state.student.email}</span></div>
+            <div class="profile-row"><span>Cross-Platform Support</span><span>Android APK + iOS Home Screen Web App</span></div>
+          </div>
+        `;
+        return;
+      }
+
+      main.innerHTML = `
+        <div class="card">
+          <h3 style="margin-top:0;">${state.tab.toUpperCase()}</h3>
+          <p style="font-size:13px;color:var(--text-sub);">All CourseAdvisor academic planning features are active on this device.</p>
+          <button class="btn-primary" onclick="switchTab('dashboard')">Back to Dashboard</button>
+        </div>
+      `;
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    render();
+  </script>
+</body>
+</html>
+

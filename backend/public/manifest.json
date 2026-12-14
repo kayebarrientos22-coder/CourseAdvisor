@@ -1,0 +1,19 @@
+{
+  "name": "CourseAdvisor — Academic Pathway Planner",
+  "short_name": "CourseAdvisor",
+  "description": "Intelligent cross-platform academic planning system for Android and iOS devices.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04215E",
+  "theme_color": "#0A4DB8",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='35%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%2329A8E8'/%3E%3Cstop offset='50%25' stop-color='%230A4DB8'/%3E%3Cstop offset='100%25' stop-color='%2304215E'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='44' fill='url(%23g)'/%3E%3Cpath d='M96 44L32 76l64 32 52-26v38h12V76L96 44zm-40 54v28l40 20 40-20V98l-40 20-40-20z' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
